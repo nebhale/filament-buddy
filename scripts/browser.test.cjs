@@ -1087,12 +1087,22 @@ test('bulk native forms work without JavaScript and retain deletion confirmation
   const context = await browser.newContext({ javaScriptEnabled: false });
   t.after(() => context.close());
   const page = await context.newPage(); await page.goto(address);
-  assert.equal(await bulkBox(page, ids[0]).isVisible(), false);
-  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  const firstBox = bulkBox(page, ids[0]);
+  const select = page.getByRole('button', { name: 'Select', exact: true });
+  assert.equal(await firstBox.isVisible(), false);
+  await Promise.all([
+    page.waitForURL(url => url.searchParams.get('select') === 'true'),
+    select.click(),
+  ]);
   assert.equal(new URL(page.url()).searchParams.has('csrf'), false);
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  assert.equal(await bulkBox(page, ids[0]).isVisible(), false);
-  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await firstBox.waitFor({ state: 'visible' });
+  await Promise.all([
+    page.waitForURL(url => !url.searchParams.has('select')),
+    page.getByRole('button', { name: 'Cancel', exact: true }).click(),
+  ]);
+  await firstBox.waitFor({ state: 'hidden' });
+  assert.equal(await firstBox.count(), 1, 'Cancel keeps the session in the library');
+  await select.click();
   for (const id of ids) await bulkBox(page, id).check();
   await page.locator('[data-bulk-submit]').click();
   if (snapshot) {
