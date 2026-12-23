@@ -51,7 +51,7 @@ space. Review desktop and mobile layouts. Submit focused changes through PRs.
 Source and both container architecture checks must pass; a second-person
 approval is not required. Use squash merges with a concise, capitalized
 imperative subject and a body explaining motivation or tradeoffs when useful.
-Dependabot checks for updates at 9 a.m. Pacific each weekday and groups
+Dependabot checks for updates at 3 a.m. Pacific each weekday and groups
 compatible updates by ecosystem. Review these pull requests manually.
 
 Release publication follows Snapshot Buddy: publish a GitHub release to trigger
